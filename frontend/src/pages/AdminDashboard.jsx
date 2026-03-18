@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useAuth } from '../hooks'
-import { api } from '../services/api'
+import { adminAPI, registrationsAPI } from '../services/api'
 import toast from 'react-hot-toast'
 
 const AdminDashboard = () => {
@@ -17,20 +17,27 @@ const AdminDashboard = () => {
 
   useEffect(() => {
     fetchAdminData()
-  }, [])
+  }, [activeTab])
 
   const fetchAdminData = async () => {
     try {
       setLoading(true)
 
       // Fetch dashboard stats
-      const dashRes = await api.get('/admin/dashboard')
-      setStats(dashRes.data.data || {})
+      const dashRes = await adminAPI.getDashboardStats()
+      if (dashRes.data?.data) {
+        setStats({
+          totalMembers: dashRes.data.data.members || 0,
+          pendingApprovals: dashRes.data.data.pendingApprovals || 0,
+          totalEvents: dashRes.data.data.events || 0,
+          totalPayments: dashRes.data.data.payments || 0
+        })
+      }
 
       // Fetch pending GM registrations
       if (activeTab === 'approvals') {
-        const gmRes = await api.get('/admin/gm-registrations')
-        setGmRegistrations(gmRes.data.data || [])
+        const gmRes = await registrationsAPI.getGMRegistrations()
+        setGmRegistrations(gmRes.data?.data || [])
       }
     } catch (error) {
       console.error('Failed to fetch admin data:', error)
@@ -42,10 +49,7 @@ const AdminDashboard = () => {
 
   const handleApproval = async (id, approved) => {
     try {
-      await api.put(`/admin/gm-registrations/${id}`, {
-        verified: approved,
-        status: approved ? 'approved' : 'rejected'
-      })
+      await registrationsAPI.verifyGMPayment(id, { verified: approved })
       toast.success(approved ? 'Approved successfully' : 'Rejected successfully')
       fetchAdminData()
     } catch (error) {

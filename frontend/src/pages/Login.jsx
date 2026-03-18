@@ -5,12 +5,17 @@ import toast from 'react-hot-toast'
 
 const Login = () => {
   const navigate = useNavigate()
-  const { login } = useAuth()
+  const { login, isAuthenticated } = useAuth()
   const [loading, setLoading] = useState(false)
   const [formData, setFormData] = useState({
     email: '',
     password: ''
   })
+
+  // Redirect if already authenticated
+  if (isAuthenticated) {
+    navigate('/dashboard')
+  }
 
   const handleChange = (e) => {
     const { name, value } = e.target
@@ -21,11 +26,15 @@ const Login = () => {
     e.preventDefault()
     try {
       setLoading(true)
-      await login(formData.email, formData.password)
-      toast.success('Logged in successfully!')
-      navigate('/dashboard')
+      const result = await login(formData.email, formData.password)
+      if (result.success) {
+        toast.success('Logged in successfully!')
+        navigate('/dashboard')
+      } else {
+        toast.error(result.error || 'Failed to login')
+      }
     } catch (error) {
-      toast.error(error.message || 'Failed to login')
+      toast.error('Login error. Please try again.')
     } finally {
       setLoading(false)
     }

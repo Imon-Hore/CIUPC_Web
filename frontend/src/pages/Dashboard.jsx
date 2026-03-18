@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useAuth } from '../hooks'
-import { api } from '../services/api'
+import { eventsAPI, registrationsAPI } from '../services/api'
 import { Link } from 'react-router-dom'
 import toast from 'react-hot-toast'
 
@@ -19,18 +19,11 @@ const Dashboard = () => {
       setLoading(true)
 
       // Fetch event registrations
-      const regRes = await api.get('/user/event-registrations')
-      setRegistrations(regRes.data.data || [])
-
-      // Fetch GM status
-      try {
-        const gmRes = await api.get('/gm-registration/status')
-        setGmStatus(gmRes.data.data)
-      } catch (error) {
-        // GM registration not found, that's ok
-      }
+      const regRes = await eventsAPI.getMyRegistrations()
+      setRegistrations(regRes.data?.data || [])
     } catch (error) {
       console.error('Failed to fetch dashboard data:', error)
+      toast.error('Failed to load dashboard data')
     } finally {
       setLoading(false)
     }

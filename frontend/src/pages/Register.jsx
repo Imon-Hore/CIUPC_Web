@@ -5,7 +5,7 @@ import toast from 'react-hot-toast'
 
 const Register = () => {
   const navigate = useNavigate()
-  const { register } = useAuth()
+  const { register, isAuthenticated } = useAuth()
   const [loading, setLoading] = useState(false)
   const [formData, setFormData] = useState({
     name: '',
@@ -17,14 +17,25 @@ const Register = () => {
     department: '',
     year_semester: ''
   })
+  const [errors, setErrors] = useState({})
+
+  // Redirect if already authenticated
+  if (isAuthenticated) {
+    navigate('/dashboard')
+  }
 
   const handleChange = (e) => {
     const { name, value } = e.target
     setFormData(prev => ({ ...prev, [name]: value }))
+    // Clear error for this field
+    if (errors[name]) {
+      setErrors(prev => ({ ...prev, [name]: '' }))
+    }
   }
 
   const handleSubmit = async (e) => {
     e.preventDefault()
+    setErrors({})
 
     if (formData.password !== formData.password_confirmation) {
       toast.error('Passwords do not match')
@@ -33,11 +44,23 @@ const Register = () => {
 
     try {
       setLoading(true)
-      await register(formData)
-      toast.success('Registered successfully! Please login.')
-      navigate('/login')
+      const result = await register(formData)
+      if (result.success) {
+        toast.success('Registered successfully! Redirecting to dashboard...')
+        navigate('/dashboard')
+      } else {
+        if (typeof result.error === 'object') {
+          setErrors(result.error)
+          Object.entries(result.error).forEach(([field, messages]) => {
+            const message = Array.isArray(messages) ? messages[0] : messages
+            toast.error(`${field}: ${message}`)
+          })
+        } else {
+          toast.error(result.error || 'Registration failed')
+        }
+      }
     } catch (error) {
-      toast.error(error.message || 'Failed to register')
+      toast.error('Registration error. Please try again.')
     } finally {
       setLoading(false)
     }

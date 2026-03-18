@@ -1,15 +1,17 @@
-import { useParams, Link } from 'react-router-dom'
+import { useParams, Link, useNavigate } from 'react-router-dom'
 import { useEffect, useState } from 'react'
-import { api } from '../services/api'
+import { eventsAPI } from '../services/api'
 import { useAuth } from '../hooks'
 import toast from 'react-hot-toast'
 
 const EventDetails = () => {
   const { id } = useParams()
-  const { isAuthenticated } = useAuth()
+  const navigate = useNavigate()
+  const { isAuthenticated, user } = useAuth()
   const [event, setEvent] = useState(null)
   const [loading, setLoading] = useState(true)
   const [registering, setRegistering] = useState(false)
+  const [isRegistered, setIsRegistered] = useState(false)
 
   useEffect(() => {
     fetchEvent()
@@ -18,8 +20,15 @@ const EventDetails = () => {
   const fetchEvent = async () => {
     try {
       setLoading(true)
-      const res = await api.get(`/public/events/${id}`)
-      setEvent(res.data.data)
+      const res = await eventsAPI.getById(id)
+      setEvent(res.data?.data || res.data)
+      
+      // Check if user is registered
+      if (isAuthenticated) {
+        const regsRes = await eventsAPI.getMyRegistrations()
+        const registrations = regsRes.data?.data || []
+        setIsRegistered(registrations.some(reg => reg.event_id === parseInt(id)))
+      }
     } catch (error) {
       console.error('Failed to fetch event:', error)
       toast.error('Failed to load event details')
@@ -31,13 +40,15 @@ const EventDetails = () => {
   const handleRegister = async () => {
     if (!isAuthenticated) {
       toast.error('Please login to register for this event')
+      navigate('/login')
       return
     }
 
     try {
       setRegistering(true)
-      await api.post(`/events/${id}/register`)
+      await eventsAPI.register(id)
       toast.success('Successfully registered for the event!')
+      setIsRegistered(true)
       fetchEvent()
     } catch (error) {
       toast.error(error.response?.data?.message || 'Failed to register')

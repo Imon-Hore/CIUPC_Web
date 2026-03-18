@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { api } from '../services/api'
+import { galleryAPI } from '../services/api'
 
 const Gallery = () => {
   const [gallery, setGallery] = useState([])
@@ -13,8 +13,8 @@ const Gallery = () => {
   const fetchGallery = async () => {
     try {
       setLoading(true)
-      const res = await api.get('/public/gallery')
-      setGallery(res.data.data || [])
+      const res = await galleryAPI.getAll()
+      setGallery(res.data?.data || [])
     } catch (error) {
       console.error('Failed to fetch gallery:', error)
     } finally {

@@ -1,25 +1,50 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { api } from '../services/api'
+import { eventsAPI } from '../services/api'
 
 const Events = () => {
   const [events, setEvents] = useState([])
+  const [allEvents, setAllEvents] = useState([])
   const [loading, setLoading] = useState(true)
   const [filter, setFilter] = useState('all')
 
   useEffect(() => {
     fetchEvents()
-  }, [filter])
+  }, [])
+
+  useEffect(() => {
+    filterEvents()
+  }, [filter, allEvents])
 
   const fetchEvents = async () => {
     try {
       setLoading(true)
-      const res = await api.get('/public/events')
-      setEvents(res.data.data || [])
+      const res = await eventsAPI.getAll()
+      const data = res.data?.data || []
+      setAllEvents(data)
+      setEvents(data)
     } catch (error) {
       console.error('Failed to fetch events:', error)
     } finally {
       setLoading(false)
+    }
+  }
+
+  const filterEvents = () => {
+    if (filter === 'all') {
+      setEvents(allEvents)
+    } else if (filter === 'upcoming') {
+      const upcoming = allEvents.filter(event => {
+        const eventDate = new Date(event.event_date)
+        return eventDate > new Date()
+      })
+      setEvents(upcoming)
+    } else if (filter === 'past') {
+      const past = allEvents.filter(event => {
+        const eventDate = new Date(event.event_date)
+        return eventDate <= new Date()
+      })
+      setEvents(past)
     }
   }
 

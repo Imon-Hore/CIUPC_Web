@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
 import { useEffect, useState } from 'react'
-import { api } from '../services/api'
+import { eventsAPI, clubAPI } from '../services/api'
 import toast from 'react-hot-toast'
 
 const Home = () => {
@@ -16,21 +16,26 @@ const Home = () => {
   useEffect(() => {
     const fetchData = async () => {
       try {
-        // Fetch club stats from health/stats endpoint
-        const healthRes = await api.get('/health')
-        setStats({
-          totalMembers: healthRes.data.stats?.members || 0,
-          upcomingEvents: healthRes.data.stats?.upcomingEvents || 0,
-          totalEvents: healthRes.data.stats?.totalEvents || 0,
-          activeProjects: healthRes.data.stats?.projects || 0
-        })
+        setLoading(true)
+        
+        // Fetch club stats from health endpoint
+        const healthRes = await clubAPI.getHealth()
+        if (healthRes.data?.stats) {
+          setStats({
+            totalMembers: healthRes.data.stats.members || 0,
+            upcomingEvents: healthRes.data.stats.upcomingEvents || 0,
+            totalEvents: healthRes.data.stats.totalEvents || 0,
+            activeProjects: healthRes.data.stats.projects || 0
+          })
+        }
 
         // Fetch recent events
-        const eventsRes = await api.get('/public/events?limit=3')
-        setRecentEvents(eventsRes.data.data || [])
+        const eventsRes = await eventsAPI.getAll()
+        const events = (eventsRes.data?.data || []).slice(0, 3)
+        setRecentEvents(events)
       } catch (error) {
         console.error('Failed to fetch home data:', error)
-        // Set default values if API fails
+        // Silently fail - use default values
       } finally {
         setLoading(false)
       }

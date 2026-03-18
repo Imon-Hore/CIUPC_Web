@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../hooks'
-import { api } from '../services/api'
+import { registrationsAPI } from '../services/api'
 import toast from 'react-hot-toast'
 
 const GmRegistration = () => {
@@ -24,11 +24,11 @@ const GmRegistration = () => {
     try {
       setLoading(true)
       // Register as GM
-      await api.post('/gm-registration', {
+      await registrationsAPI.registerAsGM({
         payment_method: paymentMethod,
         transaction_id: transactionId
       })
-      toast.success('General Member registration successful!')
+      toast.success('General Member registration successful! Awaiting admin approval.')
       navigate('/dashboard')
     } catch (error) {
       toast.error(error.response?.data?.message || 'Failed to register as member')
