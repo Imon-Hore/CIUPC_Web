@@ -1,13 +1,11 @@
 import { useState, useEffect, useCallback } from 'react';
 import { authAPI } from '../services/api';
-import { useNavigate } from 'react-router-dom';
 
-// useAuth hook
+// useAuth hook - removed useNavigate to avoid Router context issues
 export const useAuth = () => {
   const [user, setUser] = useState(null);
   const [token, setToken] = useState(localStorage.getItem('auth_token'));
   const [loading, setLoading] = useState(true);
-  const navigate = useNavigate();
 
   useEffect(() => {
     const checkAuth = async () => {
@@ -65,9 +63,8 @@ export const useAuth = () => {
       localStorage.removeItem('user');
       setToken(null);
       setUser(null);
-      navigate('/');
     }
-  }, [navigate]);
+  }, []);
 
   return {
     user,
