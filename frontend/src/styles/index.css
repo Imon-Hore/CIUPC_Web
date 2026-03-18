@@ -1,0 +1,54 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Custom styles for CIUPC */
+:root {
+  --primary: #0f172a;
+  --secondary: #06b6d4;
+  --accent: #f97316;
+  --success: #22c55e;
+  --error: #ef4444;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Inter', sans-serif;
+  color: var(--primary);
+  background-color: #f8fafc;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: 'Poppins', sans-serif;
+  font-weight: 600;
+}
+
+/* Utility classes */
+.btn-primary {
+  @apply px-6 py-2.5 bg-primary text-white rounded-lg font-medium hover:bg-opacity-90 transition-all;
+}
+
+.btn-secondary {
+  @apply px-6 py-2.5 bg-secondary text-white rounded-lg font-medium hover:bg-opacity-90 transition-all;
+}
+
+.btn-accent {
+  @apply px-6 py-2.5 bg-accent text-white rounded-lg font-medium hover:bg-opacity-90 transition-all;
+}
+
+.card {
+  @apply bg-white rounded-lg shadow-md p-6 hover:shadow-lg transition-shadow;
+}
+
+.input-field {
+  @apply w-full px-4 py-2.5 border border-gray-200 rounded-lg focus:outline-none focus:border-secondary focus:ring-1 focus:ring-secondary;
+}
+
+.container-custom {
+  @apply max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8;
+}
